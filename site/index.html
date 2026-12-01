@@ -25,8 +25,10 @@
         ><span>OBSERVATÓRIO <b>DO SANEAMENTO</b></span></a
       >
       <nav>
-        <a href="#contexto">Contexto</a><a href="#explorar">Explorar dados</a
-        ><a href="#metodo">Sobre os dados</a>
+        <a href="#contexto">Contexto</a>
+        <a href="#explorar">Explorar dados</a>
+        <a href="#mapa">Mapa por município</a>
+        <a href="#metodo">Sobre os dados</a>
       </nav>
     </header>
 
@@ -138,8 +140,83 @@
         </div>
       </section>
 
+      <section class="map-section section-wrap" id="mapa">
+        <div class="section-kicker">03 / DESIGUALDADES TERRITORIAIS</div>
+
+        <div class="section-heading map-heading">
+          <div>
+            <h2>Onde o saneamento<br />mais avançou?</h2>
+          </div>
+          <p>
+            Explore as diferenças de cobertura entre os municípios
+            cearenses e observe como o atendimento mudou ao longo dos anos.
+          </p>
+        </div>
+
+        <div class="map-shell">
+          <div class="map-controls">
+            <label>
+              Serviço
+              <select id="map-indicator">
+                <option value="agua">Abastecimento de água</option>
+                <option value="esgoto">Esgotamento sanitário</option>
+              </select>
+            </label>
+
+            <label>
+              Ano
+              <select id="map-year">
+                <option value="2001">2001</option>
+                <option value="2002">2002</option>
+                <option value="2003">2003</option>
+                <option value="2004">2004</option>
+                <option value="2005">2005</option>
+                <option value="2006">2006</option>
+                <option value="2007">2007</option>
+                <option value="2008">2008</option>
+                <option value="2009">2009</option>
+                <option value="2010">2010</option>
+                <option value="2011">2011</option>
+                <option value="2012">2012</option>
+                <option value="2013">2013</option>
+                <option value="2014">2014</option>
+                <option value="2015">2015</option>
+                <option value="2016">2016</option>
+                <option value="2017">2017</option>
+                <option value="2018">2018</option>
+                <option value="2019">2019</option>
+                <option value="2020">2020</option>
+                <option value="2021">2021</option>
+                <option value="2022" selected>2022</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="map-chart" class="map-chart">
+            <p>Carregando mapa...</p>
+          </div>
+
+          <div class="map-legend">
+            <span>Menor cobertura</span>
+            <div class="map-legend-gradient"></div>
+            <span>Maior cobertura</span>
+            <span class="map-no-data">
+              <i></i> Sem dados
+            </span>
+          </div>
+
+          <div id="map-status" class="map-status" aria-live="polite"></div>
+        </div>
+
+        <p class="map-note">
+          A cobertura é calculada pela relação entre a população atendida
+          e a população total registrada na base. Municípios sem informação
+          disponível são apresentados em cinza, e não como cobertura zero.
+        </p>
+      </section>
+
       <section class="insight-section section-wrap">
-        <div class="section-kicker">03 / COMO INTERPRETAR</div>
+        <div class="section-kicker">04 / COMO INTERPRETAR</div>
         <div class="insight-grid">
           <div>
             <span class="big-index">A</span>
@@ -174,7 +251,7 @@
       <section class="method-section" id="metodo">
         <div class="section-wrap method-grid">
           <div>
-            <div class="section-kicker">04 / SOBRE A BASE</div>
+            <div class="section-kicker">05 / SOBRE A BASE</div>
             <h2>De onde vêm<br />os números?</h2>
           </div>
           <div class="method-copy">
