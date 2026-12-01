@@ -34,7 +34,7 @@ O repositório está organizado da seguinte forma:
 ## Tecnologias utilizadas
 
 - **Python:** utilizado no processo de limpeza e preparação dos dados.
-- **Jupyter Notebook:** ambiente utilizado para desenvolvimento e documentação do processamento dos dados.
+- **Google Colab:** ambiente utilizado para desenvolvimento e documentação do processamento dos dados.
 - **D3.js:** biblioteca JavaScript utilizada na construção das visualizações interativas.
 - **HTML5:** estruturação da aplicação web.
 - **CSS3:** estilização e organização visual da página.
