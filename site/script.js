@@ -1,6 +1,6 @@
-
 const dadosUrl = "./dados/painel_saneamento.json";
 let dadosBase;
+let geojsonMunicipios;
 async function iniciar() {
   const resposta = await fetch(dadosUrl);
   if (!resposta.ok) throw new Error("Não foi possível carregar dados/painel_saneamento.json");
@@ -8,7 +8,23 @@ async function iniciar() {
   const painel = criarPainel(dadosBase, d3);
   document.querySelector("#painel").appendChild(painel);
   desenharHeatmap("agua");
-  document.querySelector("#heat-indicator").addEventListener("change", e => desenharHeatmap(e.target.value));
+  const respostaGeoJSON = await fetch("./dados/municipios_ceara.geojson");
+  if (!respostaGeoJSON.ok) {
+    throw new Error("Não foi possível carregar dados/municipios_ceara.geojson");
+  }
+  geojsonMunicipios = await respostaGeoJSON.json();
+  desenharMapa("agua");
+  document.querySelector("#map-indicator").addEventListener("change", e => {
+    desenharMapa(e.target.value);
+  });
+
+  document.querySelector("#map-year").addEventListener("change", () => {
+    desenharMapa(document.querySelector("#map-indicator").value);
+  });
+  document.querySelector("#heat-indicator").addEventListener("change", e => {
+    desenharHeatmap(e.target.value);
+    desenharMapa(e.target.value);
+  });
 }
 function criarPainel(DADOS, d3) {
   const ANO_MIN = 2001, ANO_MAX = 2022;
@@ -439,6 +455,123 @@ function desenharHeatmap(indicador) {
     .attr("rx",2).attr("fill",d=>d.valor==null?"#e8ece9":cor(d.valor));
   cells.append("title").text(d=>`${d.municipio} • ${d.ano} • ${d.valor==null?"Sem dado":d.valor.toLocaleString("pt-BR",{maximumFractionDigits:1})+"%"}`);
 }
+
+function desenharMapa(indicador) {
+  const host = document.querySelector("#map-chart");
+
+  if (!host) {
+    console.error("Contêiner #map-chart não encontrado.");
+    return;
+  }
+
+  host.innerHTML = "";
+
+  function normalizarId(id) {
+    return String(id || "").replace(/\D/g, "").padStart(7, "0");
+  }
+
+  const ano = Number(document.querySelector("#map-year").value);
+  const porId = new Map();
+
+  for (const municipio of dadosBase.municipios) {
+    const id = municipio.id ?? municipio.codigo ?? municipio.codigo_ibge;
+    if (id != null) porId.set(normalizarId(id), municipio);
+  }
+
+  const dadosMapa = geojsonMunicipios.features.map(feature => {
+    const p = feature.properties || {};
+    const id = p.id ?? p.codigo ?? p.codarea;
+    const municipio = id != null ? porId.get(normalizarId(id)) : null;
+
+    const linha = municipio?.linhas.find(l => l[0] === ano);
+
+    let cobertura = null;
+
+    if (linha) {
+      const populacao = linha[2];
+      const atendidos = indicador === "agua" ? linha[3] : linha[4];
+
+      if (
+        !(indicador === "esgoto" && linha[1] !== 1) &&
+        populacao > 0 &&
+        atendidos != null
+      ) {
+        cobertura = Math.max(0, Math.min(100, atendidos / populacao * 100));
+      }
+    }
+
+    return {
+      feature,
+      nome: p.name ?? p.nome ?? p.description ?? "Município",
+      cobertura
+    };
+  });
+
+  const largura = Math.max(host.clientWidth, 320);
+  const altura = Math.max(380, largura * 0.68);
+
+  const svg = d3.select(host)
+    .append("svg")
+    .attr("viewBox", `0 0 ${largura} ${altura}`)
+    .attr("width", "100%")
+    .attr("role", "img")
+    .attr("aria-label", `Cobertura de ${indicador} no Ceará em ${ano}`);
+
+  const projecao = d3.geoMercator()
+    .fitSize([largura - 30, altura - 30], geojsonMunicipios);
+
+  const caminho = d3.geoPath().projection(projecao);
+
+  const cor = d3.scaleSequential()
+    .domain([0, 100])
+    .interpolator(d3.interpolateRgbBasis([
+      "#f1f4f0", "#b8d8ca", "#4b9d88", "#145c57"
+    ]));
+
+  const tooltip = d3.select(host)
+    .append("div")
+    .attr("class", "map-tooltip")
+    .style("display", "none");
+
+  svg.append("g")
+    .selectAll("path")
+    .data(dadosMapa)
+    .join("path")
+    .attr("d", d => caminho(d.feature))
+    .attr("fill", d => d.cobertura == null ? "#e5e9e6" : cor(d.cobertura))
+    .attr("stroke", "#ffffff")
+    .attr("stroke-width", 0.8)
+    .style("cursor", "pointer")
+    .on("mouseenter", function(event, d) {
+      d3.select(this).attr("stroke", "#173f39").attr("stroke-width", 2);
+
+      tooltip
+        .style("display", "block")
+        .text(`${d.nome} • ${d.cobertura == null
+          ? "Sem dados"
+          : d.cobertura.toLocaleString("pt-BR", {maximumFractionDigits: 1}) + "%"
+        }`);
+    })
+    .on("mousemove", function(event) {
+      const [x, y] = d3.pointer(event, host);
+      tooltip.style("left", `${x + 12}px`).style("top", `${y + 12}px`);
+    })
+    .on("mouseleave", function() {
+      d3.select(this).attr("stroke", "#ffffff").attr("stroke-width", 0.8);
+      tooltip.style("display", "none");
+    })
+    .on("click", function(event, d) {
+      document.querySelector("#map-status").textContent =
+        `${d.nome} — ${ano}: ${d.cobertura == null
+          ? "Sem informação disponível"
+          : d.cobertura.toLocaleString("pt-BR", {maximumFractionDigits: 1}) + "% de cobertura"
+        }.`;
+    });
+
+  document.querySelector("#map-status").textContent =
+    `${dadosMapa.filter(d => d.cobertura != null).length} municípios com dados disponíveis em ${ano}.`;
+}
+
 iniciar().catch(err => {
   document.querySelector("#painel").innerHTML = `<p style="color:#a33;padding:18px">Erro ao carregar o painel: ${err.message}. Confira se o site está sendo executado por um servidor local.</p>`;
   console.error(err);
