@@ -962,6 +962,15 @@ footer a {
 }
 
 .map-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  grid-template-areas:
+    "controls controls"
+    "map details"
+    "legend details"
+    "status details";
+  align-items: start;
+  gap: 16px 24px;
   padding: 24px;
   background: #fff;
   border: 1px solid #dfe7e2;
@@ -976,6 +985,41 @@ footer a {
   gap: 18px 28px;
   padding-bottom: 20px;
   border-bottom: 1px solid #e7ece8;
+}
+
+.map-controls {
+  grid-area: controls;
+}
+
+.map-chart {
+  grid-area: map;
+  min-width: 0;
+  margin-top: 0;
+  min-height: 420px;
+  align-items: flex-start;
+}
+
+.map-chart svg {
+  max-height: 520px;
+}
+
+.map-details {
+  grid-area: details;
+  min-height: 420px;
+  padding: 22px;
+  background: #f7f8f5;
+  border: 1px solid #e4e9e5;
+  border-radius: 8px;
+}
+
+.map-legend {
+  grid-area: legend;
+  justify-content: flex-start;
+  margin-top: 0;
+}
+
+.map-status {
+  grid-area: status;
 }
 
 .map-controls label {
@@ -1139,4 +1183,63 @@ footer a {
   font-size: 0.85rem;
   white-space: nowrap;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* ---------- Layout do mapa e painel lateral ---------- */
+.map-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  grid-template-areas:
+    "controles controles"
+    "mapa informacoes"
+    "legenda status";
+  align-items: start;
+  column-gap: 28px;
+}
+
+.map-controls {
+  grid-area: controles;
+}
+
+.map-chart {
+  grid-area: mapa;
+  min-width: 0;
+  justify-content: flex-start;
+}
+
+#map-info {
+  grid-area: informacoes;
+  min-width: 0;
+  min-height: 350px;
+  padding: 24px;
+  background: #f7f8f5;
+  border: 1px solid #e1e8e3;
+  border-radius: 8px;
+}
+
+.map-legend {
+  grid-area: legenda;
+  justify-content: flex-start;
+}
+
+.map-status {
+  grid-area: status;
+  padding: 12px 0;
+}
+
+@media (max-width: 760px) {
+  .map-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "controles"
+      "mapa"
+      "legenda"
+      "informacoes"
+      "status";
+    gap: 16px;
+  }
+
+  #map-info {
+    min-height: 220px;
+  }
 }

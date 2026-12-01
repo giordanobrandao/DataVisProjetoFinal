@@ -459,6 +459,24 @@ function desenharHeatmap(indicador) {
 function desenharMapa(indicador) {
   const host = document.querySelector("#map-chart");
 
+  const status = document.querySelector("#map-status");
+
+  let painel = document.querySelector("#map-info");
+
+  if (!painel) {
+    painel = document.createElement("aside");
+    painel.id = "map-info";
+    painel.className = "map-info";
+    painel.innerHTML = `
+      <div class="map-info-empty">
+        <span>DETALHES DO MUNICÍPIO</span>
+        <h3>Selecione um município</h3>
+        <p>Clique em uma área do mapa para consultar os indicadores de saneamento.</p>
+      </div>
+    `;
+    host.parentElement.appendChild(painel);
+  }
+
   if (!host) {
     console.error("Contêiner #map-chart não encontrado.");
     return;
@@ -478,6 +496,7 @@ function desenharMapa(indicador) {
     if (id != null) porId.set(normalizarId(id), municipio);
   }
 
+  let municipioSelecionado = null;
   const dadosMapa = geojsonMunicipios.features.map(feature => {
     const p = feature.properties || {};
     const id = p.id ?? p.codigo ?? p.codarea;
@@ -561,11 +580,58 @@ function desenharMapa(indicador) {
       tooltip.style("display", "none");
     })
     .on("click", function(event, d) {
-      document.querySelector("#map-status").textContent =
-        `${d.nome} — ${ano}: ${d.cobertura == null
-          ? "Sem informação disponível"
-          : d.cobertura.toLocaleString("pt-BR", {maximumFractionDigits: 1}) + "% de cobertura"
-        }.`;
+      municipioSelecionado = d.nome;
+
+      svg.selectAll("path")
+        .attr("stroke", "#ffffff")
+        .attr("stroke-width", 0.8);
+
+      d3.select(this)
+        .attr("stroke", "#17364a")
+        .attr("stroke-width", 2.5);
+
+      const municipio = dadosBase.municipios.find(m =>
+        m.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() ===
+        d.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      );
+
+      const linha = municipio?.linhas.find(l => l[0] === ano);
+
+      const pop = linha?.[2];
+      const atendidos = linha
+        ? (indicador === "agua" ? linha[3] : linha[4])
+        : null;
+
+      const formatar = valor =>
+        valor == null
+          ? "Sem dados"
+          : Number(valor).toLocaleString("pt-BR", {maximumFractionDigits: 1});
+
+      painel.innerHTML = `
+        <div class="map-info-content">
+          <span class="map-info-kicker">MUNICÍPIO SELECIONADO</span>
+          <h3>${d.nome}</h3>
+          <span class="map-info-year">${ano}</span>
+
+          <div class="map-info-main">
+            <small>Cobertura de ${indicador === "agua" ? "água" : "esgoto"}</small>
+            <strong>${d.cobertura == null ? "Sem dados" : formatar(d.cobertura) + "%"}</strong>
+          </div>
+
+          <div class="map-info-stats">
+            <div>
+              <small>População total</small>
+              <strong>${formatar(pop)}</strong>
+            </div>
+            <div>
+              <small>População atendida</small>
+              <strong>${formatar(atendidos)}</strong>
+            </div>
+          </div>
+        </div>
+      `;
+
+      status.textContent = `${d.nome} selecionado.`;
     });
 
   document.querySelector("#map-status").textContent =
