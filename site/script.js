@@ -40,74 +40,46 @@ function criarPainel(DADOS, d3) {
   const root = document.createElement("div");
   root.className = "sv";
   root.innerHTML = `
-<style>
-.sv{--ink:#1d2733;--muted:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--card:#fff;--agua:#1f6fb2;--esgoto:#9c5a2b;--exp:#1b7f79;--popef:#e07b1a;--sel:#111;
- font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);padding:18px;max-width:1240px;margin:0 auto;position:relative}
-@media (prefers-color-scheme:dark){.sv{--ink:#e6edf3;--muted:#9aa8b6;--line:#2c3744;--bg:#10161c;--card:#171f27;--agua:#58a6e8;--esgoto:#d49660;--exp:#3dbdb5;--popef:#f0993d;--sel:#fff}}
-.sv *{box-sizing:border-box}
-.sv h1{font-size:22px;margin:0 0 2px}.sv .sub{color:var(--muted);margin:0 0 12px}
-.sv .pergunta{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--popef);border-radius:8px;padding:10px 14px;margin-bottom:12px}
-.sv .ctrl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:12px}
-.sv .ctrl label{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:13px}
-.sv select,.sv button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;cursor:pointer}
-.sv .seg{display:inline-flex}.sv .seg button{border-radius:0;margin-left:-1px}.sv .seg button:first-child{border-radius:6px 0 0 6px;margin:0}.sv .seg button:last-child{border-radius:0 6px 6px 0}
-.sv .seg button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
-.sv .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted);min-height:26px;margin-bottom:10px}
-.sv .chip{background:var(--card);border:1px solid var(--sel);border-radius:999px;padding:1px 4px 1px 10px;color:var(--ink)}
-.sv .chip b{cursor:pointer;padding:0 6px}
-.sv .resumo{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
-.sv .resumo p{margin:0 0 10px;font-size:15px}
-.sv .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.sv .kpi{border:1px solid var(--line);border-radius:6px;padding:6px 10px}.sv .kpi small{display:block;color:var(--muted);font-size:12px}.sv .kpi span{font-size:18px;font-weight:600}
-.sv .avisos{margin-top:8px;font-size:12.5px;color:var(--muted)}.sv .avisos div{margin-top:2px}
-.sv .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media (max-width:900px){.sv .grid{grid-template-columns:1fr}}
-.sv .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
-.sv .card h2{font-size:15px;margin:0}.sv .card .q{margin:0 0 6px;color:var(--muted);font-size:12.5px}
-.sv .leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-bottom:4px;align-items:center}
-.sv .leg i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
-.sv .leg i.dash{border-top-style:dashed}.sv .leg i.box{height:10px;border:0;opacity:.8}
-.sv svg{width:100%;height:auto;display:block;overflow:visible}
-.sv svg text{fill:var(--muted);font-size:11px}.sv svg .ax path,.sv svg .ax line{stroke:var(--line)}
-.sv svg .grd line{stroke:var(--line);stroke-opacity:.7}.sv svg .t-in{fill:var(--ink)}
-.sv .brush .selection{pointer-events:none;fill:var(--muted);fill-opacity:.12;stroke:var(--muted);stroke-opacity:.6;stroke-width:1}
-.sv .bar{cursor:pointer}.sv .bar.hov .r-exp,.sv .bar.hov .r-pop,.sv .pt.hov{stroke:var(--ink);stroke-width:2}
-.sv .bar.sel .r-exp,.sv .bar.sel .r-pop,.sv .pt.sel{stroke:var(--sel);stroke-width:2.5}.sv .bar.sel text{fill:var(--ink);font-weight:700}
-.sv .pt{cursor:pointer;fill-opacity:.62;stroke:var(--card);stroke-width:.8}
-.sv .sem{position:absolute;pointer-events:none;color:var(--muted);font-size:13px}
-.sv .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);padding:6px 9px;border-radius:6px;font-size:12px;line-height:1.35;max-width:260px;z-index:9;opacity:0;transition:opacity .08s}
-.sv .nota{margin-top:12px;font-size:12.5px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
-.sv .nota b{color:var(--ink)}
-</style>
-<h1>Água e esgoto no Ceará: municípios atendidos pela CAGECE</h1>
-<p class="sub">Protótipo (passo 3) · SNIS, série 2001–2022 · Visualização de Dados 2026.2</p>
-<div class="pergunta"><b>A cobertura caiu porque a infraestrutura piorou ou porque a população cresceu?</b>
- A cobertura é população atendida ÷ população total. Se a rede não acompanha o crescimento da cidade, o percentual cai mesmo sem perda de infraestrutura. Aqui separamos os dois efeitos.</div>
 <div class="ctrl">
- <div class="seg" role="group" aria-label="Indicador"><button data-ind="agua">Água</button><button data-ind="esgoto">Esgoto</button></div>
- <label><input type="checkbox" class="bal"> só municípios com dado em todos os anos do período</label>
- <label>Serviço no ano final <select class="svc"><option value="todos">todos</option><option value="ae">água e esgoto</option><option value="a">só água</option></select></label>
- <label>Porte (pop. no ano-base) <select class="faixa"><option value="todas">todos</option><option value="p1">até 20 mil</option><option value="p2">20 a 50 mil</option><option value="p3">50 a 100 mil</option><option value="p4">mais de 100 mil</option></select></label>
- <button class="resetp">período completo</button>
+ <div class="ctrl-main">
+  <span class="ctrl-label">Indicador</span>
+  <div class="seg" role="group" aria-label="Indicador"><button data-ind="agua">Água</button><button data-ind="esgoto">Esgoto</button></div>
+  <button class="resetp btn-out">Período completo</button>
+ </div>
+ <details class="mais-filtros"><summary>Mais filtros</summary>
+  <div class="filtros">
+   <label><input type="checkbox" class="bal"> Só municípios com dado em todos os anos do período</label>
+   <label>Serviço no ano final <select class="svc"><option value="todos">todos</option><option value="ae">água e esgoto</option><option value="a">só água</option></select></label>
+   <label>Porte (pop. no ano-base) <select class="faixa"><option value="todas">todos</option><option value="p1">até 20 mil</option><option value="p2">20 a 50 mil</option><option value="p3">50 a 100 mil</option><option value="p4">mais de 100 mil</option></select></label>
+  </div>
+ </details>
 </div>
 <div class="chips"></div>
-<div class="resumo"><p class="frase"></p><div class="kpis"></div><div class="avisos"></div></div>
+<div class="resumo"><p class="frase"></p><div class="kpis"></div>
+ <details class="avisos"><summary>⚠ Avisos sobre este período <span class="n-avisos"></span></summary><div class="avisos-lista"></div></details>
+</div>
 <div class="grid">
- <div class="card"><h2>1 · Cobertura ao longo do tempo</h2><p class="q">Arraste no gráfico para escolher o período. O que a cobertura teria sido se a população tivesse ficado parada?</p>
+ <div class="card"><div class="card-head"><div><span class="card-kicker">GRÁFICO 01</span><h3>Cobertura ao longo do tempo</h3></div></div>
+  <p class="q">Arraste no gráfico para escolher o período.</p>
   <div class="leg lleg"></div><div class="wrap"><svg class="s-line" viewBox="0 0 600 330"></svg></div></div>
- <div class="card"><h2>2 · Quem ganhou, quem perdeu cobertura</h2><p class="q">Variação da cobertura no período, decomposta em expansão do atendimento e efeito do crescimento da população. Clique para selecionar.</p>
-  <div class="leg"><span><i class="box" style="background:var(--exp)"></i>expansão do atendimento</span><span><i class="box" style="background:var(--popef)"></i>efeito da população</span><span>◆ variação líquida</span>
-   <label style="margin-left:auto">ordenar <select class="ordem"><option value="queda">maiores quedas</option><option value="alta">maiores altas</option><option value="pop">maior efeito da população</option></select></label></div>
+ <div class="card"><div class="card-head"><div><span class="card-kicker">GRÁFICO 02</span><h3>Quem ganhou, quem perdeu cobertura</h3></div>
+   <label class="ord">Ordenar <select class="ordem"><option value="queda">maiores quedas</option><option value="alta">maiores altas</option><option value="pop">maior efeito da população</option></select></label></div>
+  <p class="q">Expansão do atendimento × efeito da população. Clique para selecionar.</p>
+  <div class="leg"><span><i class="box" style="background:var(--exp)"></i>expansão</span><span><i class="box" style="background:var(--popef)"></i>efeito da população</span><span>◆ variação líquida</span></div>
   <div class="wrap"><svg class="s-bars" viewBox="0 0 600 330"></svg></div></div>
- <div class="card"><h2>3 · Pessoas, não percentuais</h2><p class="q">A população atendida pode ficar parada enquanto a população total cresce: a diferença são pessoas sem atendimento.</p>
-  <div class="leg pleg"></div><div class="wrap"><svg class="s-pop" viewBox="0 0 600 330"></svg></div></div>
- <div class="card"><h2>4 · Cresceu a população ou cresceu o atendimento?</h2><p class="q">Cada bolha é um município. Abaixo da diagonal, o atendimento cresceu menos que a população e a cobertura caiu. Arraste para selecionar vários.</p>
-  <div class="leg"><span><i class="box" style="background:var(--exp)"></i>cobertura subiu</span><span><i class="box" style="background:var(--popef)"></i>cobertura caiu</span><span>tamanho = população no ano-base</span></div>
+ <div class="card"><div class="card-head"><div><span class="card-kicker">GRÁFICO 03</span><h3>Pessoas, não percentuais</h3></div></div>
+  <p class="q">A área laranja são pessoas sem atendimento.</p>
+  <div class="wrap"><svg class="s-pop" viewBox="0 0 600 330"></svg></div></div>
+ <div class="card"><div class="card-head"><div><span class="card-kicker">GRÁFICO 04</span><h3>População × atendimento</h3></div></div>
+  <p class="q">Abaixo da diagonal, a cobertura caiu. Arraste para selecionar vários.</p>
+  <div class="leg"><span><i class="box" style="background:var(--exp)"></i>cobertura subiu</span><span><i class="box" style="background:var(--popef)"></i>cobertura caiu</span><span>tamanho = população</span></div>
   <div class="wrap"><svg class="s-sc" viewBox="0 0 600 330"></svg></div></div>
 </div>
-<div class="nota"><b>Como ler com honestidade.</b> Escopo: só municípios com a CAGECE como prestador (não é o estado inteiro). “Esgoto” considera apenas municípios e anos em que a CAGECE presta esgotamento; “só água” não é tratado como 0%.
- Os anos de <b>Censo (2010 e 2022)</b> trocam a base populacional e movem a cobertura sem mudar a infraestrutura; <b>2006–07 e 2011</b> têm saltos que afetam a maioria dos municípios e podem ser artefatos de coleta.
- Entre 2001 e 2005 muitos municípios não têm dado de água, por isso o painel padrão começa em 2006. Ligue ou desligue a opção de painel completo para ver o efeito da composição (barras cinza no gráfico 1).</div>
+<details class="nota"><summary>Como ler estes dados com honestidade</summary>
+ <p><b>Escopo:</b> só municípios com a CAGECE como prestador (não é o estado inteiro). “Esgoto” considera apenas municípios e anos em que a CAGECE presta esgotamento; “só água” não é tratado como 0%.</p>
+ <p>Os anos de <b>Censo (2010 e 2022)</b> trocam a base populacional e movem a cobertura sem mudar a infraestrutura; <b>2006–07 e 2011</b> têm saltos que afetam a maioria dos municípios e podem ser artefatos de coleta.</p>
+ <p>Entre 2001 e 2005 muitos municípios não têm dado de água, por isso o painel padrão começa em 2006. Ligue ou desligue a opção de painel completo (em “Mais filtros”) para ver o efeito da composição (barras cinza no gráfico 1).</p>
+</details>
 <div class="tip"></div>`;
 
   const $ = s => root.querySelector(s);
@@ -249,7 +221,7 @@ function criarPainel(DADOS, d3) {
     sL.select(".strip").selectAll("rect").data(s).join("rect").attr("x", d => lx(d.t) - 6).attr("width", 12).attr("y", d => 310 - sn(d.n)).attr("height", d => sn(d.n))
       .attr("fill", "var(--muted)").attr("fill-opacity", d => d.t >= st.t0 && d.t <= st.t1 ? .55 : .25);
     moveBrush();
-    $(".lleg").innerHTML = `<span><i style="border-color:${cor}"></i>cobertura observada</span><span><i class="dash" style="border-color:${cor}"></i>com a população de ${st.t0} (sem efeito do crescimento)</span><span><i class="box" style="background:var(--popef)"></i>efeito do crescimento populacional</span>`;
+    $(".lleg").innerHTML = `<span><i style="border-color:${cor}"></i>cobertura observada</span><span><i class="dash" style="border-color:${cor}"></i>com a população de ${st.t0}</span><span><i class="box" style="background:var(--popef)"></i>efeito da população</span>`;
   }
 
   // =====================================================================
@@ -280,13 +252,12 @@ function criarPainel(DADOS, d3) {
       sP.select(".lbl-at").attr("x", px(last.t) - 4).attr("y", py(last.S) + 14).attr("text-anchor", "end").attr("fill", cor).text("população atendida");
       sP.select(".lbl-gap").attr("x", px(last.t) - 4).attr("y", py((last.P + last.S) / 2) + 4).attr("text-anchor", "end").text(last.P > last.S ? "sem atendimento" : "");
     }
-    $(".pleg").innerHTML = `<span>Eixo em pessoas; faixa cinza = período escolhido.</span>`;
   }
 
   // =====================================================================
   // 2. BARRAS divergentes: expansão x efeito da população
   // =====================================================================
-  const BT = 28, BH = 330 - 28 - 38, NB = 15, BL = 118, BR = 590;
+  const BT = 28, BH = 330 - 28 - 38, NB = 12, BL = 118, BR = 590;
   const bx = d3.scaleLinear([-1, 1], [BL, BR]);
   const sB = d3.select($(".s-bars"));
   sB.html(`<g class="grd"></g><g class="ax ax-x" transform="translate(0,${BT + BH})"></g><g class="rows"></g><line class="zero" y1="${BT - 4}" y2="${BT + BH}" stroke="var(--ink)" stroke-opacity=".6"></line>
@@ -390,19 +361,17 @@ function criarPainel(DADOS, d3) {
     const r = resumo(c.escolhidosP), ind = NOME_IND[st.ind];
     const escopo = st.sel.size === 1 ? `em ${byId.get([...st.sel][0]).nome}` : st.sel.size > 1 ? `nos ${st.sel.size} municípios selecionados` : `no conjunto de ${c.painel.length} municípios`;
     const chips = $(".chips");
-    chips.innerHTML = st.sel.size ? `<span>Seleção:</span>` : `<span>Clique em barras ou bolhas para focar em municípios; sem seleção, os gráficos 1 e 3 somam todo o conjunto filtrado.</span>`;
+    chips.innerHTML = st.sel.size ? `<span>Seleção:</span>` : `<span>Clique em barras ou bolhas para focar em municípios.</span>`;
     [...st.sel].forEach(id => { const m = byId.get(id); const s = document.createElement("span"); s.className = "chip"; s.innerHTML = `${m.nome}<b data-x="${id}" title="remover">×</b>`; chips.appendChild(s); });
-    if (st.sel.size) { const b = document.createElement("button"); b.textContent = "limpar seleção"; b.onclick = () => { st.sel.clear(); update(); }; chips.appendChild(b); }
+    if (st.sel.size) { const b = document.createElement("button"); b.textContent = "limpar seleção"; b.className = "btn-out"; b.onclick = () => { st.sel.clear(); update(); }; chips.appendChild(b); }
     chips.querySelectorAll("[data-x]").forEach(x => x.onclick = () => toggle(+x.dataset.x));
 
     const k = $(".kpis"), fr = $(".frase");
     if (!r.n) { fr.textContent = `Nenhum município com dados de ${ind} em ${st.t0} e ${st.t1} neste recorte.`; k.innerHTML = ""; }
     else {
-      const gS = r.gS == null ? "n/d" : varpct(r.gS);
-      fr.innerHTML = `Entre <b>${st.t0}</b> e <b>${st.t1}</b>, ${escopo}, a população total variou <b>${varpct(r.gP)}</b> e a população atendida com ${ind} <b>${gS}</b>. A cobertura foi de <b>${pct(r.c0)}</b> para <b>${pct(r.c1)}</b> (${pp(r.delta)}). Com a população de ${st.t0}, ela teria sido <b>${pct(r.cf)}</b>: o crescimento populacional responde por <b>${pp(r.efp)}</b> e a expansão do atendimento por <b>${pp(r.exp)}</b>`;
-      const t = (a, b) => `<div class="kpi"><small>${a}</small><span>${b}</span></div>`;
-      k.innerHTML = t("Cobertura", `${pct(r.c0)} → ${pct(r.c1)}`) + t("Variação líquida", pp(r.delta)) + t("Expansão do atendimento", pp(r.exp)) + t("Efeito da população", pp(r.efp))
-        + t("Sem atendimento", `${pessoas(r.sem0)} → ${pessoas(r.sem1)}`) + t("Municípios no cálculo", r.n + (st.sel.size ? " (seleção)" : ""));
+      fr.innerHTML = `Entre <b>${st.t0}</b> e <b>${st.t1}</b>, ${escopo}, a cobertura de ${ind} foi de <b>${pct(r.c0)}</b> para <b>${pct(r.c1)}</b> (${pp(r.delta)}).`;
+      const t = (a, b, cls = "") => `<div class="kpi ${cls}"><small>${a}</small><span>${b}</span></div>`;
+      k.innerHTML = t("Cobertura", `${pct(r.c0)} → ${pct(r.c1)}`) + t("Variação líquida", pp(r.delta)) + t("Expansão do atendimento", pp(r.exp), "k-exp") + t("Efeito da população", pp(r.efp), "k-pop");
     }
     const av = [];
     const nSelFora = st.sel.size ? [...st.sel].filter(id => !c.painel.some(m => m.id === id)).length : 0;
@@ -414,7 +383,9 @@ function criarPainel(DADOS, d3) {
     if (st.t0 <= 2007 && st.t1 >= 2006) av.push("O período inclui a queda de 2006–07, que atinge a maioria dos municípios: provável quebra de coleta.");
     if (st.t0 <= 2011 && st.t1 >= 2011) av.push("O período inclui o salto de 2011 (a maioria dos municípios sobe mais de 20% em um único ano): provável quebra de coleta.");
     if (st.t0 < 2006 && st.ind === "agua") av.push("Antes de 2006, muitos municípios só de água não têm dado de população atendida; com o painel completo ligado, sobram poucos municípios.");
-    $(".avisos").innerHTML = av.map(a => `<div>⚠ ${a}</div>`).join("");
+    $(".avisos").hidden = !av.length;
+    $(".n-avisos").textContent = `(${av.length})`;
+    $(".avisos-lista").innerHTML = av.map(a => `<p>${a}</p>`).join("");
   }
 
   let cache = null;
