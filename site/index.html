@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Uma exploração interativa da evolução dos serviços de água e esgoto nos municípios atendidos pela CAGECE no Ceará, de 2001 a 2022.">
+  <title>Saneamento no Ceará | 2001—2022</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#inicio"><span class="brand-mark">S</span><span>OBSERVATÓRIO <b>DO SANEAMENTO</b></span></a>
+    <nav><a href="#contexto">Contexto</a><a href="#explorar">Explorar dados</a><a href="#metodo">Sobre os dados</a></nav>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> DADOS • CEARÁ • 2001—2022</p>
+        <h1>Água e esgoto:<br><em>o que mudou</em> no Ceará?</h1>
+        <p class="hero-lede">Uma leitura de 22 anos sobre a evolução do atendimento, o crescimento populacional e as diferenças entre municípios atendidos pela CAGECE.</p>
+        <a class="hero-link" href="#explorar">Explore os dados <span>↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="water-drop"><span></span></div>
+        <div class="art-label label-top">SÉRIE HISTÓRICA<br><b>2001—2022</b></div>
+        <div class="art-label label-bottom">SNIS <i>×</i> CAGECE</div>
+      </div>
+      <div class="hero-foot"><span>VISUALIZAÇÃO DE DADOS</span><span>CEARÁ, BRASIL</span></div>
+    </section>
+
+    <section class="intro section-wrap" id="contexto">
+      <div class="section-kicker">01 / A PERGUNTA</div>
+      <div class="intro-grid">
+        <h2>Expandir a rede é suficiente para acompanhar o crescimento das cidades?</h2>
+        <div class="intro-text">
+          <p>A cobertura de saneamento não depende apenas da quantidade de pessoas atendidas. Ela também é influenciada pelo crescimento da população. Por isso, um percentual pode cair mesmo quando o número de pessoas conectadas aumenta.</p>
+          <p>Esta exploração investiga como população, atendimento de água e atendimento de esgoto evoluíram nos municípios presentes na série histórica da CAGECE.</p>
+        </div>
+      </div>
+      <div class="stat-strip">
+        <div><strong>164</strong><span>municípios na base</span></div>
+        <div><strong>22</strong><span>anos observados</span></div>
+        <div><strong>3.320</strong><span>registros município-ano</span></div>
+        <div><strong>7</strong><span>variáveis além do ano</span></div>
+      </div>
+    </section>
+
+    <section class="explore-section" id="explorar">
+      <div class="section-wrap">
+        <div class="section-kicker">02 / EXPLORAÇÃO INTERATIVA</div>
+        <div class="section-heading">
+          <div><h2>Investigue a evolução<br>do saneamento</h2></div>
+          <p>Use os filtros e selecione municípios nos gráficos. As visualizações do painel principal são coordenadas: uma seleção afeta as demais.</p>
+        </div>
+        <div class="panel-shell">
+          <div class="panel-intro"><span class="panel-dot"></span> PAINEL INTERATIVO <span class="panel-period">SÉRIE 2001—2022</span></div>
+          <div id="painel"></div>
+        </div>
+
+        <div class="heatmap-block">
+          <div class="heatmap-heading">
+            <div><div class="section-kicker">VISÃO COMPLEMENTAR / HEATMAP</div><h3>Como a cobertura se distribui no tempo?</h3></div>
+            <label class="heat-select">Indicador
+              <select id="heat-indicator"><option value="agua">Água</option><option value="esgoto">Esgoto</option></select>
+            </label>
+          </div>
+          <p class="heat-note">Cada linha representa um município e cada coluna, um ano. Células mais escuras indicam maior proporção da população atendida. Células vazias representam ausência de dado disponível — não cobertura zero.</p>
+          <div id="heatmap" class="heatmap"></div>
+          <div class="heat-legend"><span>Menor cobertura</span><div class="legend-gradient"></div><span>Maior cobertura</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="insight-section section-wrap">
+      <div class="section-kicker">03 / COMO INTERPRETAR</div>
+      <div class="insight-grid">
+        <div><span class="big-index">A</span><h3>Cobertura não é o mesmo que população atendida</h3><p>O indicador percentual relaciona a população atendida à população total. A leitura conjunta evita confundir crescimento do atendimento com aumento da cobertura.</p></div>
+        <div><span class="big-index">B</span><h3>Água e esgoto não têm a mesma abrangência</h3><p>O serviço de esgotamento aparece apenas nos municípios e períodos em que há informação correspondente. Ausência de registro não deve ser interpretada como valor zero.</p></div>
+        <div><span class="big-index">C</span><h3>Quebras na série exigem cautela</h3><p>Mudanças na base populacional e possíveis descontinuidades de coleta podem afetar comparações entre anos. Observe os avisos apresentados no painel.</p></div>
+      </div>
+    </section>
+
+    <section class="method-section" id="metodo">
+      <div class="section-wrap method-grid">
+        <div><div class="section-kicker">04 / SOBRE A BASE</div><h2>De onde vêm<br>os números?</h2></div>
+        <div class="method-copy">
+          <p>Os dados foram organizados a partir da Série Histórica do Sistema Nacional de Informações sobre Saneamento (SNIS), considerando os municípios e registros associados à CAGECE no Ceará, entre 2001 e 2022. O arquivo reúne população, população atendida com água e esgoto, investimentos, perdas na distribuição e tarifa.</p>
+          <p>O conjunto contém 164 municípios e 3.320 observações município-ano. Os valores ausentes foram mantidos como ausentes, para não sugerir atendimento inexistente quando o dado não foi informado.</p>
+          <div class="source-card"><span>FONTE DOS DADOS</span><b>SNIS — Série Histórica (CAGECE), Ceará</b><small>IPCA/IBGE utilizado no processo de deflacionamento indicado na base.</small></div>
+          <p class="caveat"><b>Limite de interpretação:</b> os resultados descrevem os municípios e períodos presentes nesta base, não uma estimativa de cobertura de todos os municípios ou de toda a população do estado do Ceará.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="footer-brand">OBSERVATÓRIO <b>DO SANEAMENTO</b></div><span>Visualização de dados • Ceará • 2001—2022</span><a href="#inicio">Voltar ao topo ↑</a></footer>
+</body>
+</html>
